@@ -1,0 +1,5 @@
+project_id = "risa_labs"
+
+[functions.api]
+# Public demo workspace: the function is called from GitHub Pages without user sign-in.
+verify_jwt = false

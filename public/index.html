@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sponsor Growth Center · CampusFest</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f1a3c'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='%23ffffff' font-family='Arial' font-weight='bold'>₹</text></svg>" />
+<link rel="stylesheet" href="./styles.css" />
+<script src="./vendor/chart.umd.min.js"></script>
+<script src="./config.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">₹</div>
+    <div>
+      <div class="title">Sponsor Growth Center</div>
+      <div class="subtitle" id="eventLine">Loading…</div>
+    </div>
+  </div>
+  <div class="controls">
+    <label class="asof">As of <input type="date" id="asOf" /></label>
+    <button class="btn ghost small" id="asOfEnd" title="Jump to latest data">Latest</button>
+    <span class="badge" id="storeBadge">…</span>
+    <button class="btn primary" id="toggleChat">✦ Copilot</button>
+  </div>
+</header>
+<nav class="tabs" id="tabs">
+  <a data-tab="overview" class="active">01 Overview</a>
+  <a data-tab="campaigns">02 Campaigns</a>
+  <a data-tab="pipeline">03 Pipeline</a>
+  <a data-tab="brands">04 Brands</a>
+  <a data-tab="tasks">05 Tasks</a>
+  <a data-tab="plan">06 Plan 2027</a>
+  <a data-tab="data">07 Data &amp; log</a>
+</nav>
+<div class="layout">
+  <main id="main"><div class="loading">Loading data…</div></main>
+  <aside id="chat" class="chat hidden">
+    <div class="chat-head">
+      <div><b>Growth Analyst &amp; Copilot</b><div class="muted small" id="chatSub">Answers from live app data via tools</div></div>
+      <div><button class="btn ghost small" id="chatClear" title="New conversation">New</button><button class="btn ghost small" id="chatClose">✕</button></div>
+    </div>
+    <div class="chat-body" id="chatBody"></div>
+    <div class="chips" id="chatChips"></div>
+    <form class="chat-input" id="chatForm">
+      <textarea id="chatText" rows="2" placeholder="Ask about performance, bottlenecks, forecast… (Enter to send)"></textarea>
+      <button class="btn primary" type="submit">Send</button>
+    </form>
+  </aside>
+</div>
+<div id="modal" class="modal hidden"><div class="modal-card" id="modalCard"></div></div>
+<div id="toast" class="toast hidden"></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

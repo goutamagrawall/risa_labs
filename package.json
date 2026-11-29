@@ -1,0 +1,9 @@
+{
+  "name": "risa-labs-sponsor-growth-center",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "RISA Growth APM assignment, Challenge B (Sponsorship Growth): analytics dashboard, campaign/task management and AI copilot. Frontend on GitHub Pages, backend on Supabase.",
+  "scripts": { "dev": "node server.js", "test": "node tests/run.mjs", "sync": "node scripts/sync.mjs" },
+  "engines": { "node": ">=20" }
+}
