@@ -1,0 +1,34 @@
+name: Browser preview checks
+on:
+  push:
+    branches: ['ui/sponsorship-dashboard-refresh']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - run: npm install --no-save --no-package-lock playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: git worktree add --detach /tmp/risa-original af36380ef2080965017c5f3a2cb562af5e00ab07
+      - name: Render both versions and check workflows
+        shell: bash
+        run: |
+          PORT=4816 node /tmp/risa-original/server.js > /tmp/risa-original.log 2>&1 &
+          PORT=4817 node server.js > /tmp/risa-redesign.log 2>&1 &
+          node tests/browser-preview.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sponsorship-before-after
+          path: .preview-results/
+          if-no-files-found: warn
+          retention-days: 21
