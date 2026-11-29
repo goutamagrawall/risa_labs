@@ -158,8 +158,14 @@ body:has(dialog[open]) { overflow: hidden; }
 .form { display: grid; grid-template-columns: minmax(110px, 145px) minmax(0, 1fr); gap: 10px; align-items: center; margin: 14px 0; }
 .form label { font-size: .875rem; color: var(--muted); font-weight: 650; }
 .form textarea { min-height: 64px; }
-.chat { margin: 0 0 0 auto; inset: 0; width: min(500px, 100%); max-width: 100%; height: 100dvh; max-height: 100dvh; padding: 0; border: 0; }
+.chat { margin: 0 0 0 auto; inset: 0; width: var(--chat-width, 500px); max-width: 100%; height: 100dvh; max-height: 100dvh; padding: 0; border: 0; }
 .chat[open] { display: flex; flex-direction: column; }
+.chat-resize { position: absolute; inset: 0 auto 0 0; z-index: 2; width: 16px; cursor: ew-resize; touch-action: none; }
+.chat-resize::after { content: ''; position: absolute; top: 50%; left: 4px; width: 4px; height: 36px; transform: translateY(-50%); border-radius: 4px; background: var(--control-line); }
+.chat-resize:hover, .chat-resize:focus-visible, .chat-resize.is-dragging { background: var(--accent-soft); }
+.chat-resize:hover::after, .chat-resize:focus-visible::after, .chat-resize.is-dragging::after { background: var(--plum); }
+.chat-resize:focus-visible { outline-offset: -3px; }
+.chat:has(.is-dragging) { cursor: ew-resize; user-select: none; }
 .chat-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); padding: var(--space-4); border-bottom: 1px solid var(--line); }
 .chat-head h2 { margin-bottom: 3px; }
 .chat-actions { flex-wrap: nowrap; }
@@ -196,6 +202,8 @@ body:has(dialog[open]) { overflow: hidden; }
   .kanban { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
+  .chat { width: 100%; }
+  .chat-resize { display: none; }
   .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding-block: 12px; }
   .header-tools { display: contents; }
   .brand { grid-column: 1; grid-row: 1; min-height: 44px; gap: 8px; }

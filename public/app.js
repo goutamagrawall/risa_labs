@@ -518,6 +518,73 @@ $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') clos
 
 // ---------------- copilot ----------------
 const CHIPS = ['How are we tracking vs target?', 'Which campaign should we stop, and why?', 'Where is the biggest bottleneck in the funnel?', 'What is our cost per won deal?', 'Projected cash if collection is only 70%?', 'What did we know on 15 March?', 'Create a task for the biggest leak'];
+const chatPanel = $('#chat');
+const chatResize = $('#chatResize');
+const chatWidthKey = 'sgc_chat_width';
+const defaultChatWidth = 500;
+const minChatWidth = 360;
+const maxChatWidth = () => Math.max(minChatWidth, Math.min(1000, window.innerWidth - 96));
+let preferredChatWidth = lsGet(chatWidthKey, defaultChatWidth);
+if (!Number.isFinite(preferredChatWidth)) preferredChatWidth = defaultChatWidth;
+let drag = null;
+
+function renderChatWidth(requestedWidth = preferredChatWidth) {
+  const max = maxChatWidth();
+  const width = Math.round(Math.max(minChatWidth, Math.min(max, requestedWidth)));
+  chatPanel.style.setProperty('--chat-width', width + 'px');
+  chatResize.setAttribute('aria-valuemin', minChatWidth);
+  chatResize.setAttribute('aria-valuemax', max);
+  chatResize.setAttribute('aria-valuenow', width);
+  chatResize.setAttribute('aria-valuetext', width + ' pixels');
+  return width;
+}
+
+function saveChatWidth(width) {
+  preferredChatWidth = renderChatWidth(width);
+  lsSet(chatWidthKey, preferredChatWidth);
+}
+
+chatResize.addEventListener('pointerdown', (event) => {
+  if (drag || !event.isPrimary || event.button !== 0) return;
+  drag = { id: event.pointerId, x: event.clientX, width: chatPanel.getBoundingClientRect().width };
+  chatResize.setPointerCapture(event.pointerId);
+  chatResize.classList.add('is-dragging');
+});
+
+chatResize.addEventListener('pointermove', (event) => {
+  if (drag?.id !== event.pointerId) return;
+  renderChatWidth(drag.width + drag.x - event.clientX);
+});
+
+chatResize.addEventListener('pointerup', (event) => {
+  if (drag?.id !== event.pointerId) return;
+  if (drag.x !== event.clientX) saveChatWidth(drag.width + drag.x - event.clientX);
+});
+
+chatResize.addEventListener('lostpointercapture', (event) => {
+  if (drag?.id !== event.pointerId) return;
+  drag = null;
+  chatResize.classList.remove('is-dragging');
+  renderChatWidth();
+});
+
+chatResize.addEventListener('keydown', (event) => {
+  const width = Number(chatResize.getAttribute('aria-valuenow'));
+  const step = event.shiftKey ? 80 : 20;
+  const target = { ArrowLeft: width + step, ArrowRight: width - step, Home: minChatWidth, End: maxChatWidth() }[event.key];
+  if (typeof target !== 'number') return;
+  event.preventDefault();
+  if (target !== width) saveChatWidth(target);
+});
+
+chatResize.addEventListener('dblclick', () => {
+  preferredChatWidth = defaultChatWidth;
+  lsSet(chatWidthKey, preferredChatWidth);
+  renderChatWidth();
+});
+window.addEventListener('resize', () => renderChatWidth());
+renderChatWidth();
+
 function openChat() {
   renderChat();
   if (!$('#chat').open) {
