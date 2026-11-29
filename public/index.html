@@ -4,53 +4,62 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Sponsor Growth Center · CampusFest</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f1a3c'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='%23ffffff' font-family='Arial' font-weight='bold'>₹</text></svg>" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23192d67'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='%23ffffff' font-family='Arial' font-weight='bold'>₹</text></svg>" />
 <link rel="stylesheet" href="./styles.css" />
 <script src="./vendor/chart.umd.min.js"></script>
 <script src="./config.js"></script>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <div class="logo">₹</div>
-    <div>
-      <div class="title">Sponsor Growth Center</div>
-      <div class="subtitle" id="eventLine">Loading…</div>
+<a class="skip-link" href="#main">Skip to dashboard</a>
+<header class="app-header">
+  <div class="topbar shell">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">₹</span>
+      <div>
+        <div class="title">Sponsor Growth Center</div>
+        <div class="subtitle" id="eventLine">Loading event…</div>
+      </div>
+    </div>
+    <div class="header-tools">
+      <div class="controls">
+        <label class="asof" for="asOf">As of</label>
+        <input type="date" id="asOf" />
+        <button class="btn ghost small" id="asOfEnd" title="Jump to latest data">Latest</button>
+        <span class="badge" id="storeBadge" role="status"></span>
+      </div>
+      <button class="btn primary copilot-toggle" id="toggleChat" aria-haspopup="dialog" aria-controls="chat"><span aria-hidden="true">✦</span> Copilot</button>
     </div>
   </div>
-  <div class="controls">
-    <label class="asof">As of <input type="date" id="asOf" /></label>
-    <button class="btn ghost small" id="asOfEnd" title="Jump to latest data">Latest</button>
-    <span class="badge" id="storeBadge">…</span>
-    <button class="btn primary" id="toggleChat">✦ Copilot</button>
-  </div>
+  <nav class="tabs shell" id="tabs" aria-label="Dashboard views">
+    <button type="button" data-tab="overview" class="active" aria-current="page">Overview</button>
+    <button type="button" data-tab="campaigns">Campaigns</button>
+    <button type="button" data-tab="pipeline">Pipeline</button>
+    <button type="button" data-tab="brands">Brands</button>
+    <button type="button" data-tab="tasks">Tasks</button>
+    <button type="button" data-tab="plan">2027 Plan</button>
+    <button type="button" data-tab="data">Data &amp; log</button>
+  </nav>
 </header>
-<nav class="tabs" id="tabs">
-  <a data-tab="overview" class="active">01 Overview</a>
-  <a data-tab="campaigns">02 Campaigns</a>
-  <a data-tab="pipeline">03 Pipeline</a>
-  <a data-tab="brands">04 Brands</a>
-  <a data-tab="tasks">05 Tasks</a>
-  <a data-tab="plan">06 Plan 2027</a>
-  <a data-tab="data">07 Data &amp; log</a>
-</nav>
-<div class="layout">
-  <main id="main"><div class="loading">Loading data…</div></main>
-  <aside id="chat" class="chat hidden">
-    <div class="chat-head">
-      <div><b>Growth Analyst &amp; Copilot</b><div class="muted small" id="chatSub">Answers from live app data via tools</div></div>
-      <div><button class="btn ghost small" id="chatClear" title="New conversation">New</button><button class="btn ghost small" id="chatClose">✕</button></div>
-    </div>
-    <div class="chat-body" id="chatBody"></div>
+<main id="main" class="shell" tabindex="-1" aria-busy="true"><div class="loading" role="status">Loading dashboard…</div></main>
+<dialog id="chat" class="chat" aria-labelledby="chatTitle">
+  <div class="chat-head">
+    <div><h2 id="chatTitle">Growth Copilot</h2><div class="muted small" id="chatSub"></div></div>
+    <div class="row chat-actions"><button class="btn ghost small" id="chatClear" title="New conversation">New</button><button class="btn ghost small" id="chatClose" aria-label="Close Copilot" autofocus>✕</button></div>
+  </div>
+  <div class="chat-body" id="chatBody" role="log" aria-label="Conversation" tabindex="0"></div>
+  <p class="dialog-feedback" role="alert"></p>
+  <details class="chat-prompts" id="chatPrompts">
+    <summary>Suggested questions</summary>
     <div class="chips" id="chatChips"></div>
-    <form class="chat-input" id="chatForm">
-      <textarea id="chatText" rows="2" placeholder="Ask about performance, bottlenecks, forecast… (Enter to send)"></textarea>
-      <button class="btn primary" type="submit">Send</button>
-    </form>
-  </aside>
-</div>
-<div id="modal" class="modal hidden"><div class="modal-card" id="modalCard"></div></div>
-<div id="toast" class="toast hidden"></div>
+  </details>
+  <form class="chat-input" id="chatForm">
+    <label class="sr-only" for="chatText">Question for Copilot</label>
+    <textarea id="chatText" rows="2" placeholder="Ask about sponsorship performance"></textarea>
+    <button class="btn primary" type="submit">Send</button>
+  </form>
+</dialog>
+<dialog id="modal" class="modal" aria-labelledby="dialogTitle"><div class="modal-card" id="modalCard"></div></dialog>
+<div id="toast" class="toast hidden" role="status" aria-atomic="true"></div>
 <script type="module" src="./app.js"></script>
 </body>
 </html>
