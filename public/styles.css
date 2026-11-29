@@ -102,6 +102,7 @@ textarea { resize: vertical; }
 .bar { height: 6px; background: #e4e9f3; border-radius: 6px; overflow: hidden; }
 .bar > i { display: block; height: 100%; background: var(--plum); }
 .overview-grid { margin-top: var(--space-4); align-items: start; }
+.analysis-grid { align-items: stretch; }
 .chartbox { position: relative; height: clamp(245px, 23vw, 320px); }
 .funnel .step { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 36px; align-items: center; gap: var(--space-2); min-height: 35px; font-size: .875rem; }
 .funnel .barw { height: 12px; border-radius: 3px; background: #e9edf6; }
@@ -115,6 +116,7 @@ details > summary { cursor: pointer; color: var(--plum2); font-weight: 650; over
 .disclosure > summary { padding: 5px 0; }
 .scroll { max-width: 100%; max-height: 560px; overflow: auto; scrollbar-color: #9eacc2 #edf0f6; }
 .scroll:focus-visible { outline-offset: 1px; }
+.table-hint { display: none; }
 table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .875rem; }
 th, td { padding: 10px 9px; text-align: left; vertical-align: middle; border-bottom: 1px solid #e6eaf2; }
 th { position: sticky; top: 0; z-index: 1; background: #eff2f8; color: #3b4860; font-size: .8125rem; font-weight: 700; white-space: nowrap; }
@@ -194,13 +196,17 @@ body:has(dialog[open]) { overflow: hidden; }
   .kanban { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
-  .topbar { position: relative; padding-block: 12px; display: block; }
-  .brand { min-height: 44px; margin-right: 94px; gap: 8px; }
+  .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding-block: 12px; }
+  .header-tools { display: contents; }
+  .brand { grid-column: 1; grid-row: 1; min-height: 44px; gap: 8px; }
   .title { font-size: .9375rem; }
   .logo { flex-basis: 30px; width: 30px; height: 30px; border-radius: 7px; font-size: 1rem; }
   .subtitle { font-size: .75rem; }
-  .controls { margin-top: 10px; gap: 6px; }
-  .copilot-toggle { position: absolute; top: 14px; right: var(--gutter); }
+  .controls { grid-column: 1 / -1; gap: 6px; }
+  .controls input { width: 130px; }
+  .controls .badge { margin-left: auto; }
+  .copilot-toggle { grid-column: 2; grid-row: 1; padding-inline: 10px; }
+  .table-hint { display: block; margin: 4px 0 7px; color: var(--muted); font-size: .8125rem; }
   .tabs { gap: 0 2px; }
   .tabs button { padding-inline: 8px; min-height: 40px; font-size: .8125rem; }
   main > .row.space:first-child { align-items: flex-start; margin-bottom: var(--space-4); }

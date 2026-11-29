@@ -1,4 +1,3 @@
-
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -32,6 +31,11 @@ try {
       page.on('pageerror', (error) => crashes.push(error.message));
       await page.goto(url);
       await page.locator('main .kpi').first().waitFor();
+      await page.locator('#cTrend').evaluate((canvas) => {
+        const chart = window.Chart.getChart(canvas);
+        chart.stop();
+        chart.update('none');
+      });
       await page.screenshot({ path: folder + '/' + label + '-' + name + '-overview.png', animations: 'disabled' });
       for (const tab of ['overview', 'campaigns', 'pipeline', 'brands', 'tasks', 'plan', 'data']) {
         await page.locator('[data-tab="' + tab + '"]').click();
@@ -41,11 +45,14 @@ try {
           viewport: document.documentElement.clientWidth,
           page: document.documentElement.scrollWidth,
           width: Math.round(document.querySelector('#toggleChat').getBoundingClientRect().right),
+          brandRight: Math.round(document.querySelector('.brand').getBoundingClientRect().right),
+          copilotLeft: Math.round(document.querySelector('#toggleChat').getBoundingClientRect().left),
         }));
         measurements.push({ label, name, ...record });
         if (name === 'after') {
           assert.ok(record.page <= record.viewport + 1, label + ' ' + tab + ' overflows: ' + JSON.stringify(record));
           assert.ok(record.width <= record.viewport, 'Copilot trigger clipped');
+          if (width <= 600) assert.ok(record.brandRight < record.copilotLeft, 'Brand overlaps Copilot');
           assert.equal(await page.locator('[data-tab="' + tab + '"]').getAttribute('aria-current'), 'page');
         }
         if (['desktop', 'mobile'].includes(label) && ['campaigns', 'pipeline'].includes(tab)) {

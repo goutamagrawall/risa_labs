@@ -113,7 +113,7 @@ function overview() {
     ${kpi('Open pipeline', inr(k.open_pipeline_inr), `${k.open_opps} open opportunities at proposed value`, null, SRC)}
     ${kpi('Closed-deal win rate', pc(k.win_rate_closed_pct), `${k.touches} outreach touches`, null, CALC)}
   </div>
-  <div class="grid g2 overview-grid">
+  <div class="grid g2 overview-grid analysis-grid">
     <section class="card"><div class="card-h"><h2>Partnerships vs target</h2></div><div class="chartbox"><canvas id="cTrend" role="img" aria-label="Weekly sponsorship trend. See weekly figures below for the values."></canvas></div>
       <div class="note">The chart uses the target in effect each week.</div>
       <details class="disclosure" data-disclosure="weekly"><summary>View weekly figures</summary><table><thead><tr><th>Week of</th><th class="n">Confirmed</th><th class="n">Target</th><th class="n">Qualified</th><th class="n">Touches</th></tr></thead><tbody>
@@ -226,7 +226,7 @@ function pipeline() {
     <select data-f="camp"><option value="">All campaigns</option>${s.campaigns.map((c) => `<option value="${c.sponsor_campaign_id}" ${f.camp === c.sponsor_campaign_id ? 'selected' : ''}>${esc(c.campaign_name)}</option>`).join('')}</select>
     <select data-f="owner"><option value="">All owners</option>${teamNames().map((x) => `<option ${f.owner === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
     <label class="small"><input type="checkbox" data-f="stale" ${f.stale ? 'checked' : ''}/> Stale only (≥${s.settings.stale_days}d)</label><span class="muted small">${rows.length} shown</span></div>
-  <div class="scroll"><table><thead><tr><th>Brand / opportunity</th><th>Campaign</th><th>Owner</th><th>Stage</th><th class="n">Value</th><th class="n">Days in stage</th><th class="n">P(win)</th><th class="n">Expected</th><th>Brand qual. at creation</th><th></th></tr></thead><tbody>
+  <div class="scroll wide-table" data-scroll-label="Pipeline opportunities"><table><thead><tr><th>Brand / opportunity</th><th>Campaign</th><th>Owner</th><th>Stage</th><th class="n">Value</th><th class="n">Days in stage</th><th class="n">P(win)</th><th class="n">Expected</th><th>Brand qual. at creation</th><th></th></tr></thead><tbody>
   ${rows.map((o) => `<tr class="${o.is_open && o.days_in_stage >= s.settings.stale_days ? 'hl' : ''}"><td><b>${esc(o.brand_name)}</b><div class="muted small">${esc(o.opportunity_name)} · ${o.support_type}</div></td><td class="small">${esc(o.campaign_name)}</td><td class="small">${esc(o.owner_name)}</td>
   <td><select class="inline" data-act="stage" data-id="${o.opportunity_id}">${STAGES.map((x) => `<option ${o.stage === x ? 'selected' : ''}>${x}</option>`).join('')}</select></td>
   <td class="n">${inr(o.stage === 'partner_confirmed' ? o.confirmed_value_inr : o.proposed_value_inr)}</td><td class="n">${o.is_open ? num(o.days_in_stage, 0) : '—'}${o.is_open && o.days_in_stage >= s.settings.stale_days ? ' <span class="pill paused stale-marker">Stale</span>' : ''}</td><td class="n">${o.p_win != null ? Math.round(o.p_win * 100) + '%' : '—'}${o.is_open && o.can_close_before_event === false ? ' <span class="pill stop" title="Cannot confirm before festival">late</span>' : ''}</td><td class="n">${o.expected_value_inr != null ? inr(o.expected_value_inr) : '—'}</td>
@@ -269,7 +269,7 @@ function brands() {
   <select data-f="qual"><option value="">All statuses</option>${QUAL_STATES.map((q) => `<option ${f.qual === q ? 'selected' : ''}>${q}</option>`).join('')}</select>
   <select data-f="hasOpp"><option value="">Any deal</option><option value="none" ${f.hasOpp === 'none' ? 'selected' : ''}>No opportunity</option><option value="some" ${f.hasOpp === 'some' ? 'selected' : ''}>Has opportunity</option></select>
   <select data-f="industry"><option value="">All industries</option>${[...new Set(s.brands.map((b) => b.industry))].sort().map((x) => `<option ${f.industry === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select><span class="muted small">${rows.length} shown</span></div>
-  <div class="scroll"><table><thead><tr><th>Brand</th><th>Industry</th><th>Owner</th><th>Qualification</th><th>Source</th><th class="n">Opps</th><th class="n">Confirmed</th><th>Last touch</th><th></th></tr></thead><tbody>
+  <div class="scroll wide-table" data-scroll-label="Brands"><table><thead><tr><th>Brand</th><th>Industry</th><th>Owner</th><th>Qualification</th><th>Source</th><th class="n">Opps</th><th class="n">Confirmed</th><th>Last touch</th><th></th></tr></thead><tbody>
   ${rows.map((b) => `<tr><td><b>${esc(b.brand_name)}</b></td><td class="small">${esc(b.industry)}</td><td class="small">${esc(b.owner_name)}</td><td><span class="pill ${b.qualification}" title="${esc(b.qualification_reason)}">${b.qualification}</span></td><td class="small">${esc(b.qualification_source || '—')}</td><td class="n">${b.opportunities}</td><td class="n">${b.confirmed ? inr(b.confirmed_value_inr) : '—'}</td><td class="small">${b.last_interaction_at ? istDate(Date.parse(b.last_interaction_at)) : '—'}</td>
   <td class="row"><button class="btn ghost small" data-act="qualify" data-id="${b.brand_id}">Qualify</button><button class="btn ghost small" data-act="log" data-id="${b.brand_id}">Log touch</button>${b.opportunities === 0 ? `<button class="btn teal small" data-act="new-opp" data-id="${b.brand_id}">+ Deal</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="9" class="empty">No brands match these filters.</td></tr>'}
   </tbody></table></div></div>`;
@@ -348,7 +348,7 @@ function plan() {
     ${kpi('Brands to source', num(tot.pool), `${num(tot.qualified, 1)} expected qualified`, null, CALC)}
   </div>
   <div class="card" style="margin-top:12px"><div class="card-h"><h2>Streams (${k})</h2><div class="row small">Collection rate <input class="planinp" data-plan="collect" type="number" step="0.01" min="0" max="1" value="${C.collect}" /> Closers <input class="planinp" data-plan="closers" type="number" min="1" value="${P.closers}" /> Opps/closer <input class="planinp" data-plan="opc" type="number" min="1" value="${P.opps_per_closer}" /></div></div>
-  <div class="scroll"><table><thead><tr><th>Stream</th><th class="n">Brands in</th><th class="n">Qualified %</th><th class="n">→ Opp %</th><th class="n">Win %</th><th class="n">Avg cash deal</th><th class="n">Opps</th><th class="n">Deals</th><th class="n">Collected</th><th>Basis</th></tr></thead><tbody>
+  <div class="scroll wide-table" data-scroll-label="Plan streams"><table><thead><tr><th>Stream</th><th class="n">Brands in</th><th class="n">Qualified %</th><th class="n">→ Opp %</th><th class="n">Win %</th><th class="n">Avg cash deal</th><th class="n">Opps</th><th class="n">Deals</th><th class="n">Collected</th><th>Basis</th></tr></thead><tbody>
   ${R[k].rows.map((r, i) => `<tr><td><b>${esc(r.name)}</b></td>
     <td class="n"><input class="planinp" data-plan="pool" data-i="${i}" type="number" min="0" value="${r.pool}" />${srcCell(r, 'pool')}</td>
     <td class="n"><input class="planinp" data-plan="qual" data-i="${i}" type="number" min="0" max="100" value="${pctIn(r.qual)}" />${srcCell(r, 'qual')}</td>
@@ -399,6 +399,12 @@ function prepareContent(root) {
     wrapper.tabIndex = 0;
     wrapper.setAttribute('role', 'region');
     wrapper.setAttribute('aria-label', wrapper.dataset.scrollLabel || section?.querySelector('h2')?.textContent || 'Data table');
+    if (wrapper.matches('.wide-table, .campaign-summary, .campaign-full')) {
+      const hint = document.createElement('p');
+      hint.className = 'table-hint';
+      hint.textContent = 'Swipe or scroll to see more columns.';
+      wrapper.before(hint);
+    }
     table.querySelectorAll('thead th').forEach((heading) => {
       heading.scope = 'col';
       if (!heading.textContent.trim()) heading.textContent = 'Actions';
@@ -572,7 +578,7 @@ async function sendChat(text) {
   S.chat.messages.push({ role: 'user', content: text }); S.chat.busy = true; renderChat();
   try {
     const msgs = S.chat.messages.map((m) => ({ role: m.role, content: m.content }));
-    const r = await api('chat', { method: 'POST', body: JSON.stringify({ messages: msgs, as_of: S.asOf }), signal: AbortSignal.timeout(90000) });
+    const r = await api('chat', { method: 'POST', body: JSON.stringify({ messages: msgs, as_of: S.asOf }), signal: AbortSignal.timeout(155000) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok && !d.reply && typeof d.error !== 'string') throw new Error(`Copilot service returned HTTP ${r.status}. Please try again.`);
     if (!d.reply && typeof d.error !== 'string') throw new Error('Copilot returned an empty response. Please try again.');
